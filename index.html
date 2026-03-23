@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Campaign Studio – Mock LLM</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-panel: #020617;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.2);
+      --accent-strong: #0ea5e9;
+      --border-subtle: #1e293b;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --danger: #f97373;
+      --radius-lg: 18px;
+      --radius-md: 10px;
+      --shadow-soft: 0 22px 60px rgba(15, 23, 42, 0.85);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at top left, #1f2937 0, transparent 55%),
+        radial-gradient(circle at bottom right, #020617 0, #000 70%);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1120px;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.12), transparent 55%), #020617;
+      border-radius: 26px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: var(--shadow-soft);
+      padding: 24px 24px 20px;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .badge-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.23);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-pill {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.3), rgba(15, 23, 42, 1));
+      color: var(--accent-strong);
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.85);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 4px 10px;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 880px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .app {
+        padding: 20px 18px 18px;
+        border-radius: 20px;
+      }
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .panel {
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.15), transparent 60%), #020617;
+      border: 1px solid var(--border-subtle);
+      padding: 16px 16px 14px;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .panel-caption {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--text-main);
+    }
+
+    .field-label span {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: normal;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input,
+    .select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      background: #020617;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      appearance: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .input::placeholder {
+      color: #6b7280;
+    }
+
+    .input:focus,
+    .select:focus {
+      border-color: var(--accent-strong);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+      background: #020617;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .chip-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease, transform 0.08s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent-strong);
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 1);
+      transform: translateY(-0.5px);
+    }
+
+    .chip-btn:active {
+      transform: translateY(0);
+    }
+
+    .tone-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tone-row .field {
+      flex: 1;
+    }
+
+    .button-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.8);
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #02131f;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 16px 40px rgba(8, 47, 73, 0.9);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease, opacity 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow: 0 18px 50px rgba(8, 47, 73, 1);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 10px 26px rgba(8, 47, 73, 0.85);
+    }
+
+    .btn-primary[disabled] {
+      opacity: 0.7;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .sparkle {
+      font-size: 14px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      padding: 5px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.9);
+    }
+
+    .status-dot.generating {
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.3);
+    }
+
+    .status-dot.error {
+      background: var(--danger);
+      box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.3);
+    }
+
+    .status-main {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .status-detail {
+      color: var(--text-muted);
+    }
+
+    .status-detail.error-text {
+      color: var(--danger);
+    }
+
+    .output-panel {
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.18), transparent 60%), #020617;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 16px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .output-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      font-size: 11px;
+    }
+
+    .summary-pill {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      padding: 4px 9px;
+      background: rgba(15, 23, 42, 0.95);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .summary-count {
+      color: var(--accent-strong);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-label {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .output-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 880px) {
+      .output-body {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .output-column {
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(30, 64, 175, 0.7);
+      padding: 9px 9px 8px;
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .output-column.secondary {
+      border-color: rgba(148, 163, 184, 0.7);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .section-title {
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent-strong);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+    }
+
+    .output-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 7px;
+    }
+
+    .output-item {
+      border-radius: 9px;
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      background: radial-gradient(circle at 0 0, rgba(30, 64, 175, 0.7), rgba(15, 23, 42, 1));
+      padding: 7px 8px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .output-item-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .output-item-main {
+      font-weight: 500;
+    }
+
+    .output-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .strategy-block {
+      margin-top: 5px;
+      border-radius: 10px;
+      border: 1px dashed rgba(148, 163, 184, 0.8);
+      background: radial-gradient(circle at 0 0, rgba(148, 163, 184, 0.3), rgba(15, 23, 42, 1));
+      padding: 8px 8px 7px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .strategy-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .empty-state {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 20px 0 12px;
+    }
+
+    .empty-state strong {
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="title-group">
+        <div class="badge-row">
+          <span class="dot"></span>
+          <span>LLM-style mock generator</span>
+        </div>
+        <h1>
+          <span class="logo-pill">C</span>
+          Campaign Studio
+        </h1>
+        <p class="subtitle">
+          Generate push notifications, email subject lines, and a strategy paragraph from a simple brief.
+        </p>
+      </div>
+      <div class="meta">
+        <span class="pill">Offline · No API keys</span>
+        <span>HTML · CSS · JavaScript</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Left: Inputs -->
+      <section class="panel" aria-label="Campaign inputs">
+        <div class="panel-title">Campaign brief</div>
+        <div class="panel-caption">Describe who you're talking to, where, and why.</div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label" for="segmentInput">
+              User Segment
+              <span>(e.g. “Users inactive for 7 days”)</span>
+            </label>
+            <input
+              id="segmentInput"
+              class="input"
+              type="text"
+              placeholder="Who is this for?"
+              autocomplete="off"
+            />
+            <div class="hint">Use a natural language description of the audience.</div>
+            <div class="chips-row">
+              <button type="button" class="chip-btn" data-segment="Inactive 7 days">
+                Inactive 7 days
+              </button>
+              <button type="button" class="chip-btn" data-segment="Binge users dropped">
+                Binge users dropped
+              </button>
+              <button type="button" class="chip-btn" data-segment="New users">
+                New users
+              </button>
+              <button type="button" class="chip-btn" data-segment="High intent no conversion">
+                High intent no conversion
+              </button>
+              <button type="button" class="chip-btn" data-segment="Early Drop-Off Users">
+                Early Drop-Off Users
+              </button>
+              <button type="button" class="chip-btn" data-segment="Weekend-Only Users">
+                Weekend-Only Users
+              </button>
+              <button type="button" class="chip-btn" data-segment="Recently Churned Users">
+                Recently Churned Users
+              </button>
+              <button type="button" class="chip-btn" data-segment="Notification Ignorers">
+                Notification Ignorers
+              </button>
+              <button type="button" class="chip-btn" data-segment="First-Time Users (Day 0–1)">
+                First-Time Users (Day 0–1)
+              </button>
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="field">
+              <label class="field-label" for="platformSelect">Platform</label>
+              <select id="platformSelect" class="select">
+                <option value="OTT">OTT</option>
+                <option value="Ecommerce">Ecommerce</option>
+                <option value="Fintech">Fintech</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="goalSelect">Campaign Goal</label>
+              <select id="goalSelect" class="select">
+                <option value="Reactivation">Reactivation</option>
+                <option value="Engagement">Engagement</option>
+                <option value="Conversion">Conversion</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tone-row">
+            <div class="field">
+              <label class="field-label" for="toneSelect">Tone</label>
+              <select id="toneSelect" class="select">
+                <option value="Emotional">Emotional</option>
+                <option value="Urgent">Urgent</option>
+                <option value="Curiosity">Curiosity-driven</option>
+              </select>
+            </div>
+            <div class="hint">
+              Choose how bold the campaign should feel in copy.
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button id="generateBtn" class="btn-primary" type="button">
+              <span class="sparkle">✶</span>
+              <span>Generate Campaign</span>
+            </button>
+            <div class="status-pill" aria-live="polite">
+              <span id="statusDot" class="status-dot"></span>
+              <span id="statusMain" class="status-main">Standing by</span>
+              <span id="statusDetail" class="status-detail">Pick a segment, tone, and click generate.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Outputs -->
+      <section class="output-panel" aria-label="Generated campaign output">
+        <div class="output-header">
+          <div class="output-summary">
+            <div class="summary-pill">
+              <span class="summary-count">5</span>
+              <span class="summary-label">Push notifications</span>
+            </div>
+            <div class="summary-pill">
+              <span class="summary-count">3</span>
+              <span class="summary-label">Email subjects</span>
+            </div>
+            <div class="summary-pill">
+              <span class="summary-count">1</span>
+              <span class="summary-label">Strategy</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="outputBody" class="output-body">
+          <div id="emptyState" class="empty-state">
+            <strong>No campaign generated yet.</strong><br />
+            Choose a predefined segment or write your own, then hit <em>Generate Campaign</em>.
+          </div>
+
+          <div id="pushColumn" class="output-column" hidden>
+            <div class="section-header">
+              <div class="section-title">
+                <span class="section-dot"></span>
+                Push notifications
+              </div>
+              <span>5 variants</span>
+            </div>
+            <ul id="pushList" class="output-list"></ul>
+          </div>
+
+          <div id="emailColumn" class="output-column secondary" hidden>
+            <div class="section-header">
+              <div class="section-title">
+                <span class="section-dot"></span>
+                Email + strategy
+              </div>
+              <span>3 subjects · 1 strategy</span>
+            </div>
+            <ul id="emailList" class="output-list"></ul>
+            <div class="strategy-block">
+              <div class="strategy-label">Strategy overview</div>
+              <p id="strategyText" class="strategy-text"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const segmentInput = document.getElementById("segmentInput");
+      const platformSelect = document.getElementById("platformSelect");
+      const goalSelect = document.getElementById("goalSelect");
+      const toneSelect = document.getElementById("toneSelect");
+      const generateBtn = document.getElementById("generateBtn");
+
+      const statusDot = document.getElementById("statusDot");
+      const statusMain = document.getElementById("statusMain");
+      const statusDetail = document.getElementById("statusDetail");
+
+      const emptyState = document.getElementById("emptyState");
+      const pushColumn = document.getElementById("pushColumn");
+      const emailColumn = document.getElementById("emailColumn");
+      const pushList = document.getElementById("pushList");
+      const emailList = document.getElementById("emailList");
+      const strategyText = document.getElementById("strategyText");
+
+      const chipButtons = Array.from(document.querySelectorAll(".chip-btn"));
+
+      chipButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          segmentInput.value = btn.dataset.segment || "";
+          segmentInput.focus();
+        });
+      });
+
+      function setStatus(mode, main, detail) {
+        statusMain.textContent = main;
+        statusDetail.textContent = detail || "";
+        statusDot.classList.remove("generating", "error");
+        statusDetail.classList.remove("error-text");
+
+        if (mode === "generating") {
+          statusDot.classList.add("generating");
+        } else if (mode === "error") {
+          statusDot.classList.add("error");
+          statusDetail.classList.add("error-text");
+        }
+      }
+
+      function titleCase(str) {
+        return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+      }
+
+      function angleForGoal(goal) {
+        switch (goal) {
+          case "Reactivation":
+            return ["win-back", "reminder", "nostalgia"];
+          case "Engagement":
+            return ["habit-building", "discovery", "micro‑moments"];
+          case "Conversion":
+            return ["value‑proof", "urgency", "loss‑aversion"];
+          default:
+            return ["relevant", "timely", "actionable"];
+        }
+      }
+
+      function platformFlavor(platform) {
+        if (platform === "OTT") {
+          return {
+            surface: "continue‑watching rails, hero banners and “because you watched” rows",
+            action: "press play",
+            noun: "story",
+            contextWord: "watchlist",
+            emotion: "FOMO on the next great episode",
+          };
+        }
+        if (platform === "Ecommerce") {
+          return {
+            surface: "personalised product rows, price‑drop flags and fast‑checkout CTAs",
+            action: "complete your order",
+            noun: "find",
+            contextWord: "cart",
+            emotion: "fear of missing the perfect deal",
+          };
+        }
+        if (platform === "Fintech") {
+          return {
+            surface: "insight tiles, goal trackers and calm, honest summaries",
+            action: "review your money",
+            noun: "insight",
+            contextWord: "dashboard",
+            emotion: "relief and control over finances",
+          };
+        }
+        return {
+          surface: "key touchpoints across the journey",
+          action: "take the next best step",
+          noun: "moment",
+          contextWord: "home screen",
+          emotion: "confidence they’re on track",
+        };
+      }
+
+      function emotionalFrame(goal) {
+        if (goal === "Reactivation") {
+          return {
+            fear: "They quietly assume the value has faded.",
+            hope: "We show them the experience evolved without leaving them behind.",
+          };
+        }
+        if (goal === "Engagement") {
+          return {
+            fear: "They feel there’s nothing new or relevant for them anymore.",
+            hope: "We surface fresh, bite‑sized wins that make checking in feel rewarding.",
+          };
+        }
+        if (goal === "Conversion") {
+          return {
+            fear: "They worry they’ll commit to the wrong thing.",
+            hope: "We make the upside vivid and the decision feel low‑risk and smart.",
+          };
+        }
+        return {
+          fear: "They tune out messages that sound generic.",
+          hope: "We make every touchpoint feel like a helpful nudge from someone who knows them.",
+        };
+      }
+
+      function tonePrefix(tone) {
+        if (tone === "Emotional") {
+          return {
+            pushLead: "Heart-first, human copy that leans into how this feels, not just what it does.",
+            subjectLead: "Emotion-forward framing designed to resonate, not shout.",
+          };
+        }
+        if (tone === "Urgent") {
+          return {
+            pushLead: "Clear, time-sensitive prompts that create healthy pressure without panic.",
+            subjectLead: "Urgency that earns attention without burning trust.",
+          };
+        }
+        return {
+          pushLead: "Curiosity hooks that open loops in the user’s mind.",
+          subjectLead: "Teasers that invite a click to “see what this is about”.",
+        };
+      }
+
+      function applyToneToLine(line, tone) {
+        if (tone === "Urgent") {
+          return line.replace("?", " — now?");
+        }
+        if (tone === "Curiosity") {
+          return "👀 " + line;
+        }
+        return line;
+      }
+
+      function generatePushes(segment, platform, goal, tone) {
+        const segShort = segment || "your users";
+        const flavor = platformFlavor(platform);
+        const goalLower = goal.toLowerCase();
+
+        const hookIntroBase =
+          goal === "Reactivation"
+            ? "Still thinking about this?"
+            : goal === "Engagement"
+            ? "Something new just dropped for you"
+            : "This is the moment to say yes";
+
+        const hookIntro = applyToneToLine(hookIntroBase, tone);
+
+        const urgencyBase =
+          goal === "Conversion"
+            ? "Before this changes tonight"
+            : goal === "Reactivation"
+            ? "Pick up where you left off"
+            : "Jump in while the spark is fresh";
+
+        const urgency = applyToneToLine(urgencyBase, tone);
+
+        const pushes = [
+          {
+            main: `${hookIntro}, ${segShort}`,
+            meta: `High‑intent ${platform.toLowerCase()} nudge that lands directly on the ${flavor.contextWord}, not a generic home screen.`,
+          },
+          {
+            main:
+              platform === "Fintech"
+                ? "You’re closer to your money goal than you think"
+                : "We kept the good stuff exactly where you left it",
+            meta: `Reframes ${goalLower} as finishing a journey, not starting from zero — lowers emotional friction.`,
+          },
+          {
+            main:
+              platform === "Ecommerce"
+                ? "The pieces you loved are trending right now"
+                : platform === "OTT"
+                ? "The show everyone is quoting is waiting in your queue"
+                : "Your week in money just got a whole lot clearer",
+            meta: `Combines social proof + personal relevance to spark curiosity, not pressure.`,
+          },
+          {
+            main:
+              goal === "Conversion"
+                ? "One calm tap, a clearly better outcome"
+                : "Open straight into a hand‑picked next step",
+            meta: "Makes the CTA feel safe and specific — no shouting, just obvious upside.",
+          },
+          {
+            main:
+              platform === "OTT"
+                ? `${urgency}: episodes curated from what you actually finish`
+                : platform === "Ecommerce"
+                ? `${urgency}: prices and stock on what you almost grabbed`
+                : `${urgency}: a 30‑second check‑in on your money`,
+            meta: `Soft urgency tied to real context so it feels respectful, not manipulative.`,
+          },
+        ];
+
+        if (tone === "Emotional") {
+          pushes[0].main = `You haven’t changed — but what we have for you has. ${segShort}, this is for you.`;
+        }
+
+        return pushes;
+      }
+
+      function generateEmails(segment, platform, goal, tone) {
+        const segShort = segment || "your customers";
+        const goalLower = goal.toLowerCase();
+
+        const base = {
+          OTT: {
+            reactivation: [
+              `You pressed pause — we built the next episode for ${segShort}`,
+              "The show everyone is talking about is already in your queue",
+            ],
+            engagement: [
+              "Tonight’s watchlist, cut down to what you’ll actually finish",
+              "Shorter episodes, stronger hooks — made for your kind of night in",
+            ],
+            conversion: [
+              "Upgrade only for the stories you really binge",
+              "Skip the ads, not the parts you love",
+            ],
+          },
+          Ecommerce: {
+            reactivation: [
+              "We remembered your taste, even if your cart expired",
+              "Those “almost bought” items are having a moment",
+            ],
+            engagement: [
+              "A two‑minute scroll that feels like a stylist, not a warehouse",
+              "New drops that mirror what you nearly checked out",
+            ],
+            conversion: [
+              "Lock in this price before it becomes “I should’ve…”",
+              "Free shipping on the one order you actually care about",
+            ],
+          },
+          Fintech: {
+            reactivation: [
+              "We tidied your money view while you were away",
+              "Your accounts, one clean snapshot instead of ten tabs",
+            ],
+            engagement: [
+              "Your week in money, translated into one simple story",
+              "You’re one scroll away from feeling on top of things",
+            ],
+            conversion: [
+              "Turn “I’ll fix my finances soon” into a date on the calendar",
+              "Say yes to a plan that future‑you will thank you for",
+            ],
+          },
+        };
+
+        const platformMap = base[platform] || base.Fintech;
+        const goalMap = platformMap[goalLower] || platformMap.engagement;
+
+        const emotional = {
+          Reactivation: "Come back to something that now fits where you are, not where you were.",
+          Engagement: "Tiny, satisfying check‑ins that earn their place in your day.",
+          Conversion: "You’ll see the upside in a single glance before you decide.",
+        }[goal] || "Built to feel personal, not like a blast list.";
+
+        const toneText = tonePrefix(tone).subjectLead;
+
+        return [
+          goalMap[0],
+          goalMap[1],
+          `${titleCase(goalLower)} ${platform.toLowerCase()} journeys that feel crafted — not automated. ${emotional} ${toneText}`,
+        ];
+      }
+
+      function generateStrategy(segment, platform, goal, tone) {
+        const seg = segment || "your target users";
+        const goalLower = goal.toLowerCase();
+        const angles = angleForGoal(goal);
+        const flavor = platformFlavor(platform);
+        const emotion = emotionalFrame(goal);
+
+        const toneSentence =
+          tone === "Urgent"
+            ? "Timing is part of the message: we show up when the upside is biggest and the effort is smallest."
+            : tone === "Curiosity"
+            ? "Every touch leaves a small open loop, giving people a reason to tap just to see what changed."
+            : "We let emotion lead, then back it up with specifics so the campaign feels honest, not saccharine.";
+
+        return (
+          `This journey starts from where ${seg} emotionally left off, not just their last click. ` +
+          `Every push is a small, earned interruption that opens directly into ${flavor.surface}, ` +
+          `so they arrive at something that feels “of course” instead of “why am I here?”. ` +
+          `Email then stretches that moment: it adds proof, context, and a little bit of story so ${goalLower} feels like the natural conclusion, not a hard sell. ` +
+          `We deliberately design around two truths: ${emotion.fear} Yet ${emotion.hope} ` +
+          `To get there, messages blend ${angles.join(", ")} — one touch rekindles intent, the next normalises action, the last makes the upside vivid. ` +
+          `${toneSentence} ` +
+          `Measured well, this campaign should lift ${goalLower} while protecting long‑term trust and keeping opt‑outs low.`
+        );
+      }
+
+      function renderOutputs(segment, platform, goal, tone) {
+        const pushes = generatePushes(segment, platform, goal, tone);
+        const emails = generateEmails(segment, platform, goal, tone);
+        const strategy = generateStrategy(segment, platform, goal, tone);
+
+        emptyState.hidden = true;
+        pushColumn.hidden = false;
+        emailColumn.hidden = false;
+
+        pushList.innerHTML = "";
+        emailList.innerHTML = "";
+
+        pushes.forEach((p, index) => {
+          const li = document.createElement("li");
+          li.className = "output-item";
+          li.innerHTML =
+            `<div class="output-item-tag">Push · v${index + 1}</div>` +
+            `<div class="output-item-main">${p.main}</div>` +
+            `<div class="output-item-meta">${p.meta}</div>`;
+          pushList.appendChild(li);
+        });
+
+        emails.forEach((subject, index) => {
+          const li = document.createElement("li");
+          li.className = "output-item";
+          li.innerHTML =
+            `<div class="output-item-tag">Email subject · v${index + 1}</div>` +
+            `<div class="output-item-main">${subject}</div>` +
+            `<div class="output-item-meta">Written to stop the scroll and earn the open, without sounding spammy.</div>`;
+          emailList.appendChild(li);
+        });
+
+        strategyText.textContent = strategy;
+      }
+
+      function simulateLLM(segment, platform, goal, tone) {
+        return new Promise((resolve) => {
+          const delay = 450 + Math.random() * 400;
+          setTimeout(() => resolve({ segment, platform, goal, tone }), delay);
+        });
+      }
+
+      function handleGenerate() {
+        const segment = segmentInput.value.trim();
+        const platform = platformSelect.value;
+        const goal = goalSelect.value;
+        const tone = toneSelect.value;
+
+        if (!segment) {
+          setStatus(
+            "error",
+            "User segment missing",
+            "Describe who the campaign is for or choose a preset, then try again."
+          );
+          segmentInput.focus();
+          return;
+        }
+
+        setStatus(
+          "generating",
+          "Generating campaign",
+          `Crafting ${tone.toLowerCase()} copy tuned to your brief…`
+        );
+        generateBtn.disabled = true;
+
+        simulateLLM(segment, platform, goal, tone).then(({ segment, platform, goal, tone }) => {
+          renderOutputs(segment, platform, goal, tone);
+          setStatus(
+            "idle",
+            "Campaign generated",
+            `${platform} · ${goal} · ${tone} tone — tweak inputs to explore more angles.`
+          );
+          generateBtn.disabled = false;
+        });
+      }
+
+      generateBtn.addEventListener("click", handleGenerate);
+      segmentInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleGenerate();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+
